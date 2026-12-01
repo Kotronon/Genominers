@@ -1,2 +1,6 @@
 data/
 precursor-genome/
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+catboost_info/
