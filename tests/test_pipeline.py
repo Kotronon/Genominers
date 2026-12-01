@@ -67,3 +67,9 @@ def test_feature_sets_have_no_duplicates(df):
     for name, cols in feature_sets(X, categorical=True).items():
         assert len(cols) == len(set(cols)), name
         assert set(cols) <= set(X.columns), name
+
+
+def test_strict_target():
+    strict = load_dataset(target="complete_only", verbose=False)
+    assert len(strict) == 956
+    assert strict["y"].sum() == 135

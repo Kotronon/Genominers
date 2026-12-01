@@ -32,8 +32,13 @@ from .splits import Split
 
 
 def _metrics(y: np.ndarray, p: np.ndarray) -> dict[str, float]:
-    auc = roc_auc_score(y, p) if len(np.unique(y)) == 2 else np.nan
-    return {"roc_auc": auc, "balanced_accuracy": balanced_accuracy_score(y, p >= 0.5)}
+    """Both metrics need "yes" and "no" cases; a fold with only one class
+    (e.g. a precursor that never reacts completely) gets NaN and is skipped
+    in the per-fold median."""
+    if len(np.unique(y)) < 2:
+        return {"roc_auc": np.nan, "balanced_accuracy": np.nan}
+    return {"roc_auc": roc_auc_score(y, p),
+            "balanced_accuracy": balanced_accuracy_score(y, p >= 0.5)}
 
 
 def evaluate(make_model: Callable[[], object], X: pd.DataFrame, y: pd.Series | np.ndarray,
@@ -74,6 +79,7 @@ def summarise(results: dict[str, dict]) -> pd.DataFrame:
             "balanced_accuracy": r["pooled"]["balanced_accuracy"],
             "roc_auc_fold_median": pf["roc_auc"].median(),
             "roc_auc_fold_iqr": pf["roc_auc"].quantile(0.75) - pf["roc_auc"].quantile(0.25),
+            "folds_skipped": int(pf["roc_auc"].isna().sum()),
         })
     return pd.DataFrame(rows).set_index("model").round(3)
 

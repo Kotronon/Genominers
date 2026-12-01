@@ -5,9 +5,12 @@ Filtering (as presented at the kick-off): 1,035 reactions
   - 53 without a recorded heating temperature (no synthesis record)
   = 956 reactions.
 
-Target y: 1 if both precursors ended up in one new compound
-("partially_reacted" or "completely_reacted"), else 0
-("unreacted" or "transformed", where one precursor changed on its own).
+Target y, two versions (the dataset authors recommend reporting both):
+  "joint_compound" (default): 1 if both precursors ended up in one new
+      compound, i.e. "partially_reacted" or "completely_reacted"
+  "complete_only": 1 only for "completely_reacted"
+In both, "unreacted" and "transformed" (one precursor changed on its own)
+are 0.
 """
 from __future__ import annotations
 
@@ -19,7 +22,10 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LEDGER = REPO_ROOT / "data" / "raw" / "ledger_precursor_genome.json"
 
-POSITIVE = {"partially_reacted", "completely_reacted"}
+TARGETS = {
+    "joint_compound": {"partially_reacted", "completely_reacted"},
+    "complete_only": {"completely_reacted"},
+}
 
 
 def load_ledger(path: str | Path = DEFAULT_LEDGER) -> list[dict]:
@@ -53,8 +59,14 @@ def build_reaction_table(samples: list[dict]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def filter_and_label(df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
-    """Apply the kick-off filtering and add the binary target y."""
+def filter_and_label(df: pd.DataFrame, target: str = "joint_compound",
+                     verbose: bool = True) -> pd.DataFrame:
+    """Apply the kick-off filtering and add the binary target y.
+
+    target: "joint_compound" (default) or "complete_only", see module docstring.
+    """
+    if target not in TARGETS:
+        raise ValueError(f"target must be one of {list(TARGETS)}")
     n0 = len(df)
     df = df[~df["physical_failure"]]
     n1 = len(df)
@@ -63,14 +75,16 @@ def filter_and_label(df: pd.DataFrame, verbose: bool = True) -> pd.DataFrame:
     if df["category"].isna().any():
         raise ValueError("Unexpected: reactions without a category after filtering")
     df = df.copy()
-    df["y"] = df["category"].isin(POSITIVE).astype(int)
+    df["y"] = df["category"].isin(TARGETS[target]).astype(int)
     if verbose:
         print(f"{n0} reactions, minus {n0 - n1} physical failures, "
               f"minus {n1 - n2} without temperature, leaves {n2}; "
-              f"{df['y'].sum()} positives ({df['y'].mean():.0%})")
+              f"target '{target}': {df['y'].sum()} positives ({df['y'].mean():.0%})")
     return df.reset_index(drop=True)
 
 
-def load_dataset(path: str | Path = DEFAULT_LEDGER, verbose: bool = True) -> pd.DataFrame:
+def load_dataset(path: str | Path = DEFAULT_LEDGER, target: str = "joint_compound",
+                 verbose: bool = True) -> pd.DataFrame:
     """Convenience: ledger -> filtered, labelled table (956 rows)."""
-    return filter_and_label(build_reaction_table(load_ledger(path)), verbose=verbose)
+    return filter_and_label(build_reaction_table(load_ledger(path)), target=target,
+                            verbose=verbose)

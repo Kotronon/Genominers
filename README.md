@@ -68,7 +68,7 @@ python scripts/run_baselines.py      # baselines + one example model, ~30 s
 
 | File | Step | What it does |
 |---|---|---|
-| `src/genominers/data.py` | 1 · Data | Ledger → one row per reaction; filtering 1,035 → 956 (26 physical failures, 53 without temperature); target `y` = both precursors in one new compound (237 positives, 25%); hold time |
+| `src/genominers/data.py` | 1 · Data | Ledger → one row per reaction; filtering 1,035 → 956 (26 physical failures, 53 without temperature); hold time; target `y` in two versions (see below) |
 | `tables/precursors.csv` | 2 · Features | One row per precursor: cation, oxidation state, compound type (hand-curated), melting point (ledger), element properties (mendeleev). Rebuild with `scripts/build_precursor_table.py` |
 | `src/genominers/features.py` | 2 · Features | Feature table, one row per reaction. Pair combined independent of order (smaller and larger value of each property), compound-type counts, plus temperature, hold time, reaction energy. `feature_sets()` gives the input sets for the comparison: energy → + conditions → + chemistry |
 | `src/genominers/splits.py` | 3 · Split | Leave one precursor out (46 folds) and leave one element out, as index generators, no copies of the data |
@@ -96,15 +96,27 @@ print(result["pooled"])          # metrics over all test predictions
 result["per_fold"]               # one row per held-out precursor
 ```
 
-### First numbers (leave one precursor out)
+### Two target versions
 
-| Model | ROC-AUC | Balanced accuracy |
+The dataset authors recommend that binary classifiers state explicitly whether
+"partially reacted" counts as a reaction, and report both versions. `load_dataset(target=...)`:
+
+| Target | Counts as "yes" | Positives |
 |---|---|---|
-| Always "no" | 0.50 | 0.50 |
-| Reaction energy only | 0.56 | 0.55 |
-| Temperature only | 0.69 | 0.68 |
-| Example: random forest, all inputs | 0.85 | 0.76 |
+| `joint_compound` (default, as at the kick-off) | partially or completely reacted | 237 of 956 (25%) |
+| `complete_only` (stricter) | completely reacted only | 135 of 956 (14%) |
+
+### First numbers (leave one precursor out, ROC-AUC / balanced accuracy)
+
+| Model | joint_compound | complete_only |
+|---|---|---|
+| Always "no" | 0.50 / 0.50 | 0.50 / 0.50 |
+| Reaction energy only | 0.56 / 0.55 | 0.47 / 0.50 |
+| Temperature only | 0.69 / 0.68 | 0.71 / 0.71 |
+| Example: random forest, all inputs | 0.85 / 0.76 | 0.82 / 0.74 |
 
 Each reaction involves two precursors, so it is tested in two folds; pooled metrics count it twice.
+With `complete_only`, 4 precursors never react completely; their folds have no "yes" case and are
+skipped in the per-fold statistics (pooled metrics still include them).
 
 Data: Walters et al., *The Precursor Genome*, arXiv:2607.09903 (2026), CC BY 4.0.
