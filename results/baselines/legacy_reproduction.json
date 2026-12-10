@@ -1,0 +1,110 @@
+{
+  "joint_compound": {
+    "always_no": {
+      "roc_auc": 0.5,
+      "average_precision": 0.24790794979079497,
+      "balanced_accuracy": 0.5,
+      "precision": NaN,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tn": 1438,
+      "fp": 0,
+      "fn": 474,
+      "tp": 0,
+      "undefined_metrics": "precision"
+    },
+    "energy_only": {
+      "roc_auc": 0.5605740509263335,
+      "average_precision": 0.26697568639402264,
+      "balanced_accuracy": 0.5474903610851922,
+      "precision": 0.3,
+      "recall": 0.41139240506329117,
+      "f1": 0.3469750889679715,
+      "tn": 983,
+      "fp": 455,
+      "fn": 279,
+      "tp": 195,
+      "undefined_metrics": ""
+    },
+    "temperature_only": {
+      "roc_auc": 0.6932587747868287,
+      "average_precision": 0.4019590917601841,
+      "balanced_accuracy": 0.6745831939578528,
+      "precision": 0.5150214592274678,
+      "recall": 0.5063291139240507,
+      "f1": 0.5106382978723404,
+      "tn": 1212,
+      "fp": 226,
+      "fn": 234,
+      "tp": 240,
+      "undefined_metrics": ""
+    },
+    "random_forest_all": {
+      "roc_auc": 0.8502901944214598,
+      "average_precision": 0.710454295043536,
+      "balanced_accuracy": 0.741647740943528,
+      "precision": 0.7037037037037037,
+      "recall": 0.5611814345991561,
+      "f1": 0.6244131455399061,
+      "tn": 1326,
+      "fp": 112,
+      "fn": 208,
+      "tp": 266,
+      "undefined_metrics": ""
+    }
+  },
+  "complete_only": {
+    "always_no": {
+      "roc_auc": 0.5,
+      "average_precision": 0.1412133891213389,
+      "balanced_accuracy": 0.5,
+      "precision": NaN,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tn": 1642,
+      "fp": 0,
+      "fn": 270,
+      "tp": 0,
+      "undefined_metrics": "precision"
+    },
+    "energy_only": {
+      "roc_auc": 0.4728740921189155,
+      "average_precision": 0.12799875286070075,
+      "balanced_accuracy": 0.4950737582893491,
+      "precision": 0.13793103448275862,
+      "recall": 0.35555555555555557,
+      "f1": 0.19875776397515527,
+      "tn": 1042,
+      "fp": 600,
+      "fn": 174,
+      "tp": 96,
+      "undefined_metrics": ""
+    },
+    "temperature_only": {
+      "roc_auc": 0.710171651554112,
+      "average_precision": 0.28076220606021574,
+      "balanced_accuracy": 0.7074299634591961,
+      "precision": 0.34763948497854075,
+      "recall": 0.6,
+      "f1": 0.44021739130434784,
+      "tn": 1338,
+      "fp": 304,
+      "fn": 108,
+      "tp": 162,
+      "undefined_metrics": ""
+    },
+    "random_forest_all": {
+      "roc_auc": 0.8172283123562052,
+      "average_precision": 0.5597468111688808,
+      "balanced_accuracy": 0.7123719944060991,
+      "precision": 0.6124401913875598,
+      "recall": 0.4740740740740741,
+      "f1": 0.534446764091858,
+      "tn": 1561,
+      "fp": 81,
+      "fn": 142,
+      "tp": 128,
+      "undefined_metrics": ""
+    }
+  }
+}

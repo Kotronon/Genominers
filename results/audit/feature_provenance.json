@@ -1,0 +1,67 @@
+{
+  "reaction_energy_ev_atom": {
+    "source": "ledger.reaction_energy_ev_per_atom",
+    "unit": "eV/atom",
+    "definition": "DFT target-reaction energy; exact scalar provenance unresolved"
+  },
+  "temperature_c": {
+    "source": "ledger.synthesis.heating_temperature",
+    "unit": "degree C",
+    "definition": "Recorded dwell setpoint; planned-condition proxy under source protocol"
+  },
+  "hold_time_min": {
+    "source": "ledger.synthesis.heating_time",
+    "unit": "minute",
+    "definition": "Recorded dwell duration, not total thermal-profile length"
+  },
+  "melting_point_c": {
+    "source": "ledger.precursors[].melting_point_c",
+    "unit": "degree C",
+    "definition": "Source melting/decomposition proxy; two sorted values per pair"
+  },
+  "electronegativity": {
+    "source": "mendeleev.element(cation).electronegativity('pauling')",
+    "unit": "dimensionless",
+    "definition": "Pauling electronegativity of curated representative element"
+  },
+  "atomic_radius_pm": {
+    "source": "mendeleev.element(cation).atomic_radius",
+    "unit": "pm",
+    "definition": "Tabulated atomic radius of representative element"
+  },
+  "atomic_number": {
+    "source": "mendeleev.element(cation).atomic_number",
+    "unit": "dimensionless",
+    "definition": "Proton count"
+  },
+  "atomic_weight": {
+    "source": "mendeleev.element(cation).atomic_weight",
+    "unit": "relative atomic mass",
+    "definition": "Standard atomic weight, rounded to three decimals"
+  },
+  "group": {
+    "source": "mendeleev.element(cation).group_id",
+    "unit": "dimensionless",
+    "definition": "Periodic-table group"
+  },
+  "period": {
+    "source": "mendeleev.element(cation).period",
+    "unit": "dimensionless",
+    "definition": "Periodic-table period"
+  },
+  "ox_state": {
+    "source": "scripts/build_precursor_table.py:CURATED",
+    "unit": "dimensionless",
+    "definition": "Formal representative-element oxidation state; mixed valence averaged and rounded"
+  },
+  "n_compound_type": {
+    "source": "scripts/build_precursor_table.py:CURATED",
+    "unit": "count (0, 1, 2)",
+    "definition": "Counts for oxide/peroxide/carbonate/hydroxide/phosphate/oxalate"
+  },
+  "compound_pair": {
+    "source": "sorted curated compound types",
+    "unit": "categorical",
+    "definition": "Text pair; excluded from Random Forest and logistic models"
+  }
+}

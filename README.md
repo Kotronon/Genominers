@@ -120,3 +120,16 @@ With `complete_only`, 4 precursors never react completely; their folds have no "
 skipped in the per-fold statistics (pooled metrics still include them).
 
 Data: Walters et al., *The Precursor Genome*, arXiv:2607.09903 (2026), CC BY 4.0.
+
+## Methodological audit and Random Forest ablations
+
+Run the read-only provenance and feature audit, reproduce the unchanged baselines, then run all twelve fixed Random Forest feature sets:
+
+```bash
+python scripts/audit_data.py
+python scripts/run_baselines.py
+python scripts/run_ablation.py
+pytest -q
+```
+
+The ablation script requires a successful saved baseline run and checks the ledger, precursor table, ordered population, LOPO folds, dependency versions and Random Forest configuration before running. Results, per-fold tables, prediction-level outputs, exact sample/fold memberships, input hashes, reports and figures are stored under `results/audit/`, `results/baselines/` and `results/ablation/`. See each suite's `REPORT.md` for feature provenance, undefined-metric handling, the distinction between pooled fold predictions and averaged per-reaction predictions, interpretation and limitations. The exact provenance of the ledger's DFT energy scalar remains unverified, so energy-containing runs are labeled diagnostic. Baseline values and labels remain unchanged.

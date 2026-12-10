@@ -26,6 +26,7 @@ TARGETS = {
     "joint_compound": {"partially_reacted", "completely_reacted"},
     "complete_only": {"completely_reacted"},
 }
+CATEGORIES = {"unreacted", "transformed", "partially_reacted", "completely_reacted"}
 
 
 def load_ledger(path: str | Path = DEFAULT_LEDGER) -> list[dict]:
@@ -44,7 +45,13 @@ def build_reaction_table(samples: list[dict]) -> pd.DataFrame:
     rows = []
     for s in samples:
         syn = s.get("synthesis") or {}
-        outcome = (s.get("characterization") or {}).get("xrd", {}).get("outcome") or {}
+        xrd = (s.get("characterization") or {}).get("xrd") or {}
+        outcome = xrd.get("outcome") or {}
+        sample_category = (s.get("outcome") or {}).get("reaction_category")
+        if sample_category is not None and sample_category != outcome.get("reaction_category"):
+            raise ValueError(f"Outcome locations disagree for {s['sample_id']}; audit the ledger version")
+        if len(s.get("precursors") or []) != 2:
+            raise ValueError(f"Expected two precursors for {s['sample_id']}")
         a, b = s["precursors"][0], s["precursors"][1]
         rows.append({
             "sample_id": s["sample_id"],
@@ -74,6 +81,11 @@ def filter_and_label(df: pd.DataFrame, target: str = "joint_compound",
     n2 = len(df)
     if df["category"].isna().any():
         raise ValueError("Unexpected: reactions without a category after filtering")
+    unknown = set(df["category"]) - CATEGORIES
+    if unknown:
+        raise ValueError(f"Unknown reaction categories: {sorted(unknown)}")
+    if df["sample_id"].isna().any() or not df["sample_id"].is_unique:
+        raise ValueError("Sample identifiers must be present and unique")
     df = df.copy()
     df["y"] = df["category"].isin(TARGETS[target]).astype(int)
     if verbose:

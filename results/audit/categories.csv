@@ -1,0 +1,5 @@
+category,raw_count,filtered_count,joint_label,complete_label
+completely_reacted,143,135,1,1
+partially_reacted,113,102,1,0
+transformed,384,374,0,0
+unreacted,369,345,0,0

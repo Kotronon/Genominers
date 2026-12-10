@@ -1,0 +1,17 @@
+{
+  "feature": "reaction_energy_ev_atom",
+  "unit": "eV/atom",
+  "source_field": "reaction_energy_ev_per_atom",
+  "outcome_independent": null,
+  "outcome_dependence_found": false,
+  "prospective_eligible": false,
+  "audit_status": "documented_target_energy_but_exact_scalar_provenance_unverified",
+  "evidence": "The manuscript describes Materials Project DFT energies and intended-target reaction thermodynamics. This supports an outcome-independent interpretation. The released access-only repository does not supply generation code, entry IDs, balanced equations, or the choice of 0 K versus finite-temperature energy for the single ledger scalar. Independence of that exact scalar cannot be certified from the release. Presence in all four outcome categories is a consistency check, not proof.",
+  "policy": "Preserve energy-containing baselines and all requested diagnostic ablations. Treat energy-containing runs as provenance-limited diagnostics, excluded from the conservative prospective benchmark until the exact scalar provenance is verified. This is precautionary, not a finding of leakage.",
+  "sources": [
+    "https://arxiv.org/html/2607.09903v1#S2.SS4",
+    "https://github.com/lauren-walters/precursor-genome"
+  ],
+  "checked_on": "2026-12-10",
+  "required_to_resolve": "Obtain the ledger-generation code or author confirmation of pre-experiment target selection, Materials Project entry IDs, reaction balancing and scalar temperature; recompute representative positive and negative samples without outcome information."
+}

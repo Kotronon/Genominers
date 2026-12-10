@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from .data import REPO_ROOT
@@ -36,21 +37,38 @@ CONDITIONS = ["temperature_c", "hold_time_min"]
 
 
 def load_precursor_table(path: str | Path = PRECURSOR_TABLE) -> pd.DataFrame:
-    return pd.read_csv(path).set_index("formula")
+    table = pd.read_csv(path).set_index("formula")
+    validate_precursors(table)
+    return table
+
+
+def validate_precursors(precursors: pd.DataFrame) -> None:
+    """Reject ambiguous identifiers, missing properties and unknown families."""
+    if not precursors.index.is_unique or precursors.index.isna().any():
+        raise ValueError("Precursor formulas must be present and unique")
+    if not np.isfinite(precursors[NUMERIC_PROPS].to_numpy(dtype=float)).all():
+        raise ValueError("Precursor properties must be finite; no implicit imputation")
+    if not precursors["compound"].isin(COMPOUND_TYPES).all():
+        raise ValueError("Unknown precursor compound type")
 
 
 def build_features(df: pd.DataFrame, precursors: pd.DataFrame | None = None) -> pd.DataFrame:
     """Return the feature table (same row order as df)."""
     if precursors is None:
         precursors = load_precursor_table()
+    else:
+        validate_precursors(precursors)
+    missing = (set(df["precursor_a"]) | set(df["precursor_b"])) - set(precursors.index)
+    if missing:
+        raise ValueError(f"Unknown precursor identifiers: {sorted(missing)}")
     a = precursors.loc[df["precursor_a"]].reset_index(drop=True)
     b = precursors.loc[df["precursor_b"]].reset_index(drop=True)
 
     X = pd.DataFrame(index=df.index)
     for prop in NUMERIC_PROPS:
         va, vb = a[prop].to_numpy(), b[prop].to_numpy()
-        X[f"{prop}_min"] = pd.Series(va).combine(pd.Series(vb), min).to_numpy()
-        X[f"{prop}_max"] = pd.Series(va).combine(pd.Series(vb), max).to_numpy()
+        X[f"{prop}_min"] = np.minimum(va, vb)
+        X[f"{prop}_max"] = np.maximum(va, vb)
     for ctype in COMPOUND_TYPES:
         X[f"n_{ctype}"] = ((a["compound"] == ctype).astype(int)
                            + (b["compound"] == ctype).astype(int)).to_numpy()
@@ -58,6 +76,8 @@ def build_features(df: pd.DataFrame, precursors: pd.DataFrame | None = None) -> 
 
     for col in ENERGY + CONDITIONS:
         X[col] = df[col].to_numpy()
+    if not np.isfinite(X.drop(columns="compound_pair").to_numpy(dtype=float)).all():
+        raise ValueError("Non-finite model features; no implicit imputation")
     return X
 
 
@@ -79,3 +99,41 @@ def feature_sets(X: pd.DataFrame, categorical: bool = False) -> dict[str, list[s
         "energy + conditions": ENERGY + CONDITIONS,
         "energy + conditions + chemistry": ENERGY + CONDITIONS + chem,
     }
+
+
+def ablation_feature_sets(X: pd.DataFrame) -> dict[str, list[str]]:
+    """Return all predefined Random Forest feature sets."""
+
+    energy = list(ENERGY)
+    conditions = list(CONDITIONS)
+    chemistry = chemistry_columns(X, categorical=False)
+
+    all_features = energy + conditions + chemistry
+
+    melting = [col for col in chemistry if col.startswith("melting_point_c_")]
+
+    feature_groups = {
+        # Seven main combinations
+        "energy_only": energy,
+        "conditions_only": conditions,
+        "chemistry_only": chemistry,
+        "energy_conditions": energy + conditions,
+        "energy_chemistry": energy + chemistry,
+        "conditions_chemistry": conditions + chemistry,
+        "all_features": all_features,
+        # Additional targeted experiments
+        "temperature_only": ["temperature_c"],
+        "melting_point_only": melting,
+        "without_temperature": [col for col in all_features if col != "temperature_c"],
+        "without_melting_point": [col for col in all_features if col not in melting],
+        "without_temperature_and_melting_point": [col for col in all_features if col != "temperature_c" and col not in melting],
+    }
+
+    for name, columns in feature_groups.items():
+        if not columns or len(columns) != len(set(columns)):
+            raise ValueError(f"Empty or duplicate feature set: {name}")
+        missing = set(columns) - set(X.columns)
+        if missing:
+            raise ValueError(f"{name}: missing columns {missing}")
+
+    return feature_groups

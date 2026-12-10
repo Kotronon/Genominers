@@ -1,0 +1,18 @@
+{
+  "original": 1035,
+  "filtered": 956,
+  "precursors": 46,
+  "folds": 46,
+  "joint_positive": 237,
+  "complete_positive": 135,
+  "numeric_features": 25,
+  "missing_feature_values": 0,
+  "rule_exact_matches": 755,
+  "temperature_min_mp_pearson": 0.9787493386461268,
+  "temperature_min_mp_spearman": 0.9638414829507079,
+  "duplicate_unordered_pairs": 0,
+  "hold_time_counts": {
+    "60.0": 750,
+    "240.0": 206
+  }
+}

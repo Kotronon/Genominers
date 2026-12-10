@@ -20,6 +20,7 @@ import sys
 
 import pandas as pd
 from mendeleev import element
+from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -77,10 +78,31 @@ CURATED = {
 
 
 def main() -> None:
-    melting = {}
-    for s in load_ledger():
-        for p in s["precursors"]:
-            melting[p["formula"]] = p.get("melting_point_c")
+    
+    observed_melting_points = defaultdict(set)
+
+    for sample in load_ledger():
+        for precursor in sample["precursors"]:
+            formula = precursor["formula"]
+            melting_point = precursor.get("melting_point_c")
+
+            observed_melting_points[formula].add(melting_point)
+
+    conflicts = {
+        formula: values
+        for formula, values in observed_melting_points.items()
+        if len(values) != 1
+    }
+
+    if conflicts:
+        raise ValueError(
+            f"Inconsistent melting points: {conflicts}"
+        )
+
+    melting = {
+        formula: next(iter(values))
+        for formula, values in observed_melting_points.items()
+    }
 
     missing = set(melting) ^ set(CURATED)
     if missing:
