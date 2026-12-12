@@ -60,6 +60,16 @@ Filtering excludes physical failures and missing-temperature records, and retain
 
 Figures are supplied as vector PDFs and 300-dpi PNGs. Comparison plots show pooled and averaged-OOF AUC separately. Per-precursor points and boxplots exclude only undefined AUCs; boxes span Q25–Q75 with median bars and whiskers at 1.5 IQR. Differences are absolute AUC units and do not imply statistical significance. Temperature–prevalence curves are descriptive, unadjusted proportions under the recorded protocol; line segments only connect recorded setpoints.
 
+### How to read prediction quality
+
+Start with `prediction_quality_confusion.png`. Rows show the actual label and columns the model's label at probability 0.5; darker or larger counts mean more reactions. The companion bars show, within each actual class, the fraction predicted no versus yes. `prediction_quality_curves.png` shows sensitivity/ranking across all cutoffs: ROC compares true-positive rate with false-positive rate; precision–recall focuses on positive reactions. Curves above the dashed reference generally rank better than chance or the class-prevalence reference, respectively. `prediction_probability_by_actual_label.png` compares predicted scores for actually positive and negative reactions; better separation is helpful, but this histogram does not establish probability calibration. These plots use one averaged score per unique reaction for the full-feature Random Forest and both targets. The 0.5 cutoff is a chosen operating point, not an optimized or validated threshold. The averaged scores combine two LOPO models; each withheld its named precursor, while its partner precursor may have appeared in training.
+
+![Prediction quality curves](figures/prediction_quality_curves.png)
+
+![Prediction quality confusion](figures/prediction_quality_confusion.png)
+
+![Prediction probability by actual label](figures/prediction_probability_by_actual_label.png)
+
 ![Baseline comparison](figures/baseline_comparison.png)
 
 ![Per precursor roc auc](figures/per_precursor_roc_auc.png)
