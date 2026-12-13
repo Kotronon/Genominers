@@ -1,0 +1,58 @@
+#import packages
+import pandas as pd
+import numpy as np
+
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+
+#l1 loss function, absolute error
+def l1_loss(y_true, y_pred) -> float:
+    return float(mean_absolute_error(y_true, y_pred))
+
+#l2 loss function, squared eroor => bigger errors
+def l2_loss(y_true, y_pred) -> float:
+    return float(mean_squared_error(y_true, y_pred))
+#lower l1 and l2 = better predictions
+
+  
+
+#define baseline bodels, dummy classifier
+baselines = {"Random Uniform": DummyClassifier(strategy="uniform", random_state=0),
+    "Random Stratified": DummyClassifier(strategy="stratified", random_state=0),
+    "Most Frequent": DummyClassifier(strategy="most_frequent"),
+    "Prior": DummyClassifier(strategy="prior")}
+
+
+##compare baselines
+
+results = []
+
+# looping through 4 baseline models
+  
+  for name, model in baselines.items():
+
+#fit
+  
+model.fit(X_train, y_train)
+
+    # predicting classes
+    y_pred = model.predict(X_test)
+
+    # Predicted probabilities
+    y_proba = model.predict_proba(X_test)[:, 1]
+
+    results.append({"Model": name,
+
+        # calculating loss on predicted class labels
+        "L1": l1_loss(y_test, y_pred),
+        "L2": l2_loss(y_test, y_pred),
+
+        # calculating loss on predicted probabilities
+        "L1 Probability": l1_loss(y_test, y_proba),
+        "L2 Probability": l2_loss(y_test, y_proba) })
+  
+#display results
+  
+results_df = pd.DataFrame(results)
+
+print(results_df.round(4))
