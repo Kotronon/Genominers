@@ -247,17 +247,12 @@ def run_for_target(target: str, out_dir: Path) -> None:
     print(combined_df.to_string())
 
     # Save tables and plot for presentation
-    imb_summary.to_csv(out_dir / f"{target}_imbalance.csv")
-    ranking.rename("roc_auc_drop").to_csv(out_dir / f"{target}_feature_importance.csv")
-    sub_summary.to_csv(out_dir / f"{target}_feature_subsets.csv")
-    combined_df.to_csv(out_dir / f"{target}_pruning_and_threshold_comparison.csv")
-
-    ax = ranking.sort_values().plot(kind="barh", figsize=(7, 6))
-    ax.set_xlabel("Mean ROC-AUC drop on permutation")
-    ax.set_title(f"Feature Importance ({target})")
-    plt.tight_layout()
-    plt.savefig(out_dir / f"{target}_feature_importance.png", dpi=200)
-    plt.close()
+    # Save all tables into a single Excel workbook 
+    with pd.ExcelWriter(out_dir / f"{target}_results.xlsx", engine="openpyxl") as writer:
+        imb_summary.to_excel(writer, sheet_name="1_Imbalance")
+        ranking.rename("roc_auc_drop").to_excel(writer, sheet_name="2_Feature_Importance")
+        sub_summary.to_excel(writer, sheet_name="3_Feature_Subsets")
+        combined_df.to_excel(writer, sheet_name="4_Combined_Comparison")
 
 
 def main() -> None:
